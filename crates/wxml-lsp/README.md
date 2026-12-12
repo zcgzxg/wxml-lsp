@@ -9,6 +9,11 @@ Removing Node did not remove TypeScript/JavaScript support: business `.ts`,
 `.js`, `.mts`, `.cts`, `.mjs`, `.cjs` and `.d.ts` inputs (plus JS JSDoc and
 TS/JSON overlays) are still analyzed by the pinned in-process type engine.
 
+## Subdirectories & Boundaries
+
+- `src`: [./src/README.md](./src/README.md) - LSP server binary/library, JSON-RPC transport, `Scheduler`, `Workspace`, `ProjectState`/`ProjectHost`, formatting/structure/static semantics/styles, and `./src/backend_tsrs/README.md`, `./src/completion/README.md`, `./src/handlers/README.md`, `./src/metadata/README.md`, `./src/semantics/README.md`
+- `benches`: [./benches/README.md](./benches/README.md) - Criterion query latency benchmarks (`./benches/queries/README.md`)
+
 ## Running
 
 ```bash

@@ -2,6 +2,8 @@
 
 Last updated: 2026-11-20.
 
+## Overview
+
 Minimal, local-only Zed extension for WXML. It provides:
 
 - a `WXML` language (`languages/wxml/`) with highlighting, brackets, indentation,
@@ -15,6 +17,28 @@ auto-updated and overwrite a local dev extension.
 
 It does **not** download or install the language server, and it is not
 published to the Zed extension marketplace.
+
+## Interface
+
+- Rust extension crate `zed-wxml` v0.0.1 (`edition = "2024"`, `publish = false`, `crate-type = ["cdylib"]`) depending on `zed_extension_api = "0.7.0"` [`editors/zed/Cargo.toml:package`, `editors/zed/Cargo.toml:lib`, `editors/zed/Cargo.toml:dependencies`]
+- Zed extension manifest `id = "wxml-lsp"`, `name = "WXML LSP"`, `version = "0.0.1"`, `schema_version = 1` [`editors/zed/extension.toml:id`]
+- Grammar `grammars.wxml` pinned to `https://github.com/BlockLune/tree-sitter-wxml` at rev `1cc1761c8c11cacab5516dbe64e20ee689aa4428` [`editors/zed/extension.toml:grammars.wxml`]
+- Language server `language_servers.wxml-lsp` registered for `["WXML", "JavaScript", "TypeScript", "TSX", "JSON"]` with `language_ids` mapping `"WXML" -> "wxml"`, `"JavaScript" -> "javascript"`, `"TypeScript" -> "typescript"`, `"TSX" -> "typescriptreact"`, `"JSON" -> "json"` [`editors/zed/extension.toml:language_servers.wxml-lsp`, `editors/zed/extension.toml:language_servers.wxml-lsp.language_ids`]
+- JSON Schema (draft 2020-12) for `initialize.initializationOptions` accepting optional `apps` array (default `[]`, `maxItems: 64`) of `#/$defs/app` (`root` required; optional `projectRoot`, `tsconfig`, `dependencies`) [`editors/zed/initialization-options.schema.json:properties.apps`, `editors/zed/initialization-options.schema.json:$defs.app`]
+- Extension source implementation: [./src/README.md](./src/README.md)
+
+## Invariants
+
+- Standalone `[workspace]` table isolates `zed-wxml` from the repository root workspace for `wasm32-wasip2` component builds [`editors/zed/Cargo.toml:workspace`]
+- Release profile enforces `opt-level = "s"`, `lto = true`, `codegen-units = 1`, `strip = "symbols"` [`editors/zed/Cargo.toml:profile.release`]
+- `initialization-options.schema.json` enforces `additionalProperties = false` at both root and `#/$defs/app`, requires `root`, caps `apps` and `dependencies` at 64 items each, and constrains `#/$defs/relativeDirectory` to 1..4096 code points without absolute/drive/UNC prefixes, `..`, interior `.`, empty segments, trailing separators (other than `./`), or control/zero-width/bidi characters [`editors/zed/initialization-options.schema.json:additionalProperties`, `editors/zed/initialization-options.schema.json:$defs.app.required`, `editors/zed/initialization-options.schema.json:$defs.relativeDirectory`]
+- Server-enforced initialization invariants documented in the schema: canonical app roots must be unique, `workspace ⊇ projectRoot ⊇ root`, explicit `tsconfig` and `dependencies` must stay inside `projectRoot`, each dependency must have a `package.json`, and escaping symlinks are rejected [`editors/zed/initialization-options.schema.json:description`]
+- Runtime binary resolution and environment-forwarding invariants are enforced in [./src/README.md](./src/README.md) (`WXML_LSP_BIN` required, host-OS absolute path validation, empty forwarded `Command.env`)
+
+## Side Effects
+
+- At build/install time, Zed fetches `tree-sitter-wxml` and compiles the grammar and Rust crate into WebAssembly (`grammars/` and `target/`, both gitignored) [`editors/zed/extension.toml:grammars.wxml`]
+- At runtime, `WxmlExtension` queries host platform/environment, checks `WXML_LSP_BIN` via `worktree.which`, and logs the binary basename to stderr (see [./src/README.md](./src/README.md))
 
 ## Prerequisites
 
@@ -355,6 +379,8 @@ To disable this server for WXML:
   multi-worktree or remote projects, and long-running server lifecycle.
 
 ## Verification
+
+- Run: `cargo test --locked` (from `editors/zed`)
 
 From this directory (standalone workspace, no changes to the repository root):
 

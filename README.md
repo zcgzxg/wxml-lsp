@@ -228,3 +228,25 @@ cargo test --workspace --all-features
 - [基础契约](docs/reference/contracts.md)、[模板类型诊断策略](docs/reference/type-diagnostics.md)
 - [原生类型后端合同](docs/reference/tsrs-native-contract.md)（tsrs 进程内会话口径）
 - 变更流程：[`openspec/`](openspec/)（活跃变更在 `changes/`，归档在 `changes/archive/`，已稳定的能力规格在 `specs/`）
+
+## Subdirectories & System Boundaries
+- `crates`: [./crates/README.md](./crates/README.md) - Workspace crates implementing the layered WXML language server (`wxml-text`, `wxml-syntax`, `wxml-types`, `wxml-project`, `wxml-backend-tsrs`, `wxml-lsp`).
+- `editors`: [./editors/README.md](./editors/README.md) - Editor integrations, containing the standalone `editors/zed` WASM extension workspace (`wxml-lsp`).
+- `scripts`: [./scripts/README.md](./scripts/README.md) - Native installation packaging script (`install-native.sh`) assembling `<root>/bin/wxml-lsp` and pinned `miniprogram-api-typings`.
+
+## Global Invariants
+- **Crate Layering (ADR-0001)**: `wxml-text` <- `wxml-syntax` <- `wxml-types` / `wxml-project` <- `wxml-backend-tsrs` <- `wxml-lsp`; no reverse dependencies and no `wxml-types` -> `wxml-project` edge (`Cargo.toml`).
+- **Pinned In-Process Type Engine & Typings**: `tsrs_api`/`tsrs_core`/`tsrs_vfs` (`=7.1.0-beta.tsrs4`, compile-time `TSRS_TS_VERSION` unset, AST v9/64/28) and `miniprogram-api-typings@5.3.1` (`assets.lock.json`, 20 files / 2,522,752 bytes / SHA-256) are verified fail-closed before LSP handshake (`wxml-backend-tsrs`, `wxml-lsp`).
+- **Read-Only Workspace & Sandboxed I/O**: `ProjectPath`, `read_file`, and `VirtualFileSystem` reject symlink escapes outside root and never write to user workspace files; `rename` returns `documentChanges` without disk writes, and `Overlay` always takes priority over disk (`wxml-project`, `wxml-backend-tsrs`, `wxml-lsp`).
+- **UTF-8 / UTF-16 Coordinate Integrity**: Byte-to-LSP UTF-16 conversions (`LineIndex`) and `ShadowMap` projections fail closed rather than clamping across char boundaries or surrogate splits (`wxml-text`, `wxml-backend-tsrs`).
+- **Stdout Isolation & Request Fault Isolation**: LSP `stdout` carries JSON-RPC 2.0 frames only (logs go to `stderr`); `Scheduler` and `NativeSession` isolate panics via `catch_unwind` (with `panic = "unwind"` in `Cargo.toml`) and degrade dead/poisoned sessions to `Unavailable`/`SessionPoisoned` (`wxml-lsp`, `wxml-backend-tsrs`).
+
+## Global Side Effects
+- **LSP I/O & Worker Threads**: `wxml-lsp` spawns reader/worker OS threads, reads/writes JSON-RPC frames on stdio, and writes diagnostics/logs to `stderr` (`wxml-lsp`).
+- **Read-Only Host Discovery**: Scans `app.json`, `tsconfig.json`, `package.json#workspaces`/`pnpm-workspace.yaml`, `.d.ts` typings, and `.wxml-lsp/snippets.json` without reading `node_modules` (`wxml-project`, `wxml-lsp`).
+- **In-Process Type Sessions**: Starts synchronous `tsrs_api::Session` instances backed by in-memory `VirtualFileSystem` (`wxml-backend-tsrs`).
+- **Installation & Editor Host**: `scripts/install-native.sh` downloads tarballs over HTTPS via `curl` and writes `<root>/bin/wxml-lsp` and `<root>/typings/`; `editors/zed` queries `zed::current_platform()`, `worktree.shell_env()`, and `worktree.which()`.
+
+## System Verification
+- Run: `cargo test --workspace --all-features`
+- Run (Zed extension): `cd editors/zed && cargo test --locked`
