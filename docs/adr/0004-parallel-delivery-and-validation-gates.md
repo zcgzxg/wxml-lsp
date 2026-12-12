@@ -21,6 +21,5 @@
 
 - [项目 README](../../README.md)
 - [AGENTS 约定](../../AGENTS.md)
-- [文档索引](../README.md)
 - [ADR-0005：项目文档自包含与证据本地化](0005-self-contained-project-documentation.md)
 - [ADR-0009 项目瘦身](0009-project-slimming.md)（历史证据见 tag `pre-slim-20261120`）

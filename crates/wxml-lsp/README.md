@@ -144,8 +144,11 @@ suites were removed by ADR-0009; their historical versions are available at tag
   subset and is never executed.
 - Single LSP workspace with explicit multiple apps: no multi-root workspaces,
   no root hot reload, no cross-app dependency graph.
-- Incremental parsing is bounded by source/style/resource/WXS budgets;
-  truncated results are marked incomplete rather than fabricated.
+- Snapshot parsing and static indexing are bounded by syntax node/token/depth
+  (`ParseResult::truncated`), source/style/resource, and static-import/view
+  (`MAX_STATIC_FILES = 32`, `MAX_PROJECT_VIEWS = 512`) budgets; truncated
+  results fail closed or surface `incomplete`/`isIncomplete` rather than
+  fabricated completeness.
 
 ## Security notes
 

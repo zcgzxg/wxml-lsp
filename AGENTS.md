@@ -7,15 +7,11 @@ workspace. Linux x86_64 is the only verified platform.
 ## Read first
 
 - `README.md` is the current behavior/build/install baseline.
-- `docs/README.md` defines doc ownership and authority: code/tests > accepted
-  ADR > `docs/reference/` > README.
-- The `.opencode/` harness config (agents, commands, instructions) was removed
-  from the repo; keep guidance in this file. History still has the old files.
-- `openspec/` holds OpenSpec change proposals and specs; `openspec/config.yaml`
-  carries the project context. Its workflow skills live in `.opencode/skills/`
-  (the `--scope project` default target `.agents/skills/` is moved there so
-  OpenCode picks them up; re-move after `openspec update`). Architectural
-  decisions still belong in `docs/adr/`.
+- Authority order (highest to lowest): `code/default tests > accepted ADRs (docs/adr/) > docs/reference/{contracts,tsrs-native-contract,type-diagnostics}.md > README.md, wxml-language-feature-baseline.md, benchmarks.md, tests/fixtures/README.md & directory README.md > docs/designs/`.
+- Full doc role table and topic reading order live in `README.md#文档`.
+- `docs/designs/` boundary: lowest authority (level 5) with a plain 5-column `SITEMAP.md` index; after delivery, update the design header status, write cross-module decisions back to `docs/adr/` or `docs/reference/`, and sync pure EGM directory `README.md` files via `egm-bootstrap` after code or module-boundary changes.
+- Handwritten hybrid README protection list: never run full-file `egm-bootstrap` overwrites on `README.md`, `editors/zed/README.md`, or `crates/wxml-lsp/README.md`.
+- Historical snapshot entry: retired specification and change archives live in read-only git tag `pre-egm-docs-20261212` (fetch the tag explicitly in shallow clones before read-only inspection).
 - Architecture context: `docs/adr/0001` (layering), `0006` (explicit roots),
   `0009` (slimming), `0010` (zero-config lazy discovery), `0012` (in-process
   type session). ADR-0008 was deleted; its still-valid decisions live in
@@ -153,11 +149,15 @@ This needs the `wasm32-wasip2` target; grammar builds may need `wasi-sdk` or
   external repositories as sole evidence. New architectural decisions go in
   `docs/adr/NNNN-*.md` and `docs/adr/README.md`; accepted does not mean
   implemented.
+- Requirement changes update `README.md` or `docs/reference/wxml-language-feature-baseline.md` first; add an ADR by copying `docs/adr/template.md` for cross-module trade-offs.
 - Run experiments outside the repository; do not add temp files or evidence
-  directories (ADR-0005 and `docs/README.md`). ADR-0004 is a deprecated
+  directories (ADR-0005). Record temporary experiment conclusions, environment,
+  methods, limits, and minimal verifiable data in an ADR, `docs/reference/`, or
+  commit messages without restoring `docs/evidence/`. ADR-0004 is a deprecated
   historical delivery plan, not a current rule source.
 - Do not restore the ADR-0009 deletions (`wxml-delivery`, `wxml-fixtures`,
-  parity/ledger/Q2 gates, `docs/evidence`, `docs/plans`); history is at tag
+  parity/ledger/Q2 gates, `docs/evidence`, `docs/plans`) or deleted `C1` type
+  bridges, Node backends, or migration-era process docs; history is at tag
   `pre-slim-20261120`.
 - Commit messages follow `git log`: Conventional Commits such as `feat:`,
   `fix(scope):`, `docs(scope):`.

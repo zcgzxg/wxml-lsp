@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-21
 
-**Status**: accepted（架构约定；实现与验收进度以代码、测试和 openspec 变更记录为准）
+**Status**: accepted（架构约定；实现与验收进度以代码与测试为准）
 
 **Deciders**: 项目维护者
 
@@ -142,7 +142,7 @@
 - 真实类型门禁：设置 `TSRS_TYPINGS_ROOT` 与 `WXML_REQUIRE_REAL_ENGINE=1` 时运行端到端类型用例；未设置时跳过，且不得据此声称类型行为已验证。
 - 统一门禁：`cargo fmt`、`cargo clippy -D warnings`、`cargo test --workspace --all-features`、`cargo doc`、`cargo deny --offline check`。
 
-实现与任务拆分见 `openspec/changes/archive/2026-11-21-replace-tsgo-with-tsrs-session/`。
+实现与任务拆分原归档（2026-11-21-replace-tsgo-with-tsrs-session）保留在只读历史 tag `pre-egm-docs-20261212` 中，当前实现以代码与测试为准。
 
 ## References
 

@@ -25,9 +25,9 @@
 
 ADR-0009 删除 `wxml-delivery`、迁移期 native parity/ledger/Q2/性能/stdio 门禁、`wxml-fixtures`、`docs/evidence`、`docs/plans` 和交付/测试合同。历史计划与证据保留在 tag `pre-slim-20261120`；当前验证入口和通过标准见[项目 README](../../README.md)，不要在 ADR 中维护测试计数快照。
 
-ADR-0012 取代已删除的 ADR-0008：类型引擎改为进程内 `tsrs_api::Session`，标准库随 `tsrs_vfs` 内嵌，安装树只保留二进制与 typings；继续有效的是 Rust 侧语义所有权、无 Node 运行时、只读虚拟文件系统和方法白名单。实现进度以代码、测试和 `openspec/changes/archive/2026-11-21-replace-tsgo-with-tsrs-session/` 为准。
+ADR-0012 取代已删除的 ADR-0008：类型引擎改为进程内 `tsrs_api::Session`，标准库随 `tsrs_vfs` 内嵌，安装树只保留二进制与 typings；继续有效的是 Rust 侧语义所有权、无 Node 运行时、只读虚拟文件系统和方法白名单。原变更归档 `2026-11-21-replace-tsgo-with-tsrs-session` 保留在只读历史 tag `pre-egm-docs-20261212` 中，当前实现以代码与测试为准。
 
-ADR-0013 局部补充 ADR-0002 的「组件属性」检查边界，并扩大替代 ADR-0011 的范围：除第 4 节的 `TypeText` 结构相等比较外，原「Rust 类型子集决定成员是否进入兼容性检查」的边界也改由类型引擎按可赋值性判定。Rust 继续负责声明/脚本事实解析、WXML 值形态规则、未声明属性与事件名检查，以及合成赋值诊断的锚点归属。实现与验收记录见 `openspec/changes/archive/2026-11-22-engine-checked-component-bindings/`；显式分层根下固定声明是否进入 shadow 仍有待验证缺口。
+ADR-0013 局部补充 ADR-0002 的「组件属性」检查边界，并扩大替代 ADR-0011 的范围：除第 4 节的 `TypeText` 结构相等比较外，原「Rust 类型子集决定成员是否进入兼容性检查」的边界也改由类型引擎按可赋值性判定。Rust 继续负责声明/脚本事实解析、WXML 值形态规则、未声明属性与事件名检查，以及合成赋值诊断的锚点归属。原变更归档 `2026-11-22-engine-checked-component-bindings` 保留在只读历史 tag `pre-egm-docs-20261212` 中；显式分层根下固定声明是否进入 shadow 仍有待验证缺口。
 
 ## 阅读与维护约定
 

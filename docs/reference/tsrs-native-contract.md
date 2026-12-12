@@ -4,7 +4,7 @@
 
 本文定义 native 后端的现行边界：固定版本与启动探针、方法白名单、只读虚拟文件系统、会话/快照/句柄身份、UTF 与坐标、基础契约查询组合、错误与安全验收。
 
-**历史边界**：2026-11-20 的 tsgo 子进程合同（npm 发行物、tarball/可执行文件校验、`--api` argv、Content-Length 帧、JSON-RPC 回调、stdout/stderr 泵、进程重启与退避）已经废弃，不再表示当前实现；2026-11-17 的实测只作为方法形状、AST 布局和 FS 语义的历史来源。旧的 `F0-xx`/`F1-xx` 是迁移期编号，不再逐项对应现行条款。迁移归档见 [replace-tsgo-with-tsrs-session](../../openspec/changes/archive/2026-11-21-replace-tsgo-with-tsrs-session/)，历史版本见 tag `pre-slim-20261120`。权威顺序以[文档索引](../README.md#3-权威顺序)为准。
+**历史边界**：2026-11-20 的 tsgo 子进程合同（npm 发行物、tarball/可执行文件校验、`--api` argv、Content-Length 帧、JSON-RPC 回调、stdout/stderr 泵、进程重启与退避）已经废弃，不再表示当前实现；2026-11-17 的实测只作为方法形状、AST 布局和 FS 语义的历史来源。旧的 `F0-xx`/`F1-xx` 是迁移期编号，不再逐项对应现行条款。迁移归档（2026-11-21-replace-tsgo-with-tsrs-session）保留在只读历史 tag `pre-egm-docs-20261212` 中，早期历史版本见 tag `pre-slim-20261120`。权威顺序见下文[1.2 节](#12-权威顺序)与[AGENTS 约定](../../AGENTS.md#read-first)。
 
 ## 1. 性质、权威与证据边界
 

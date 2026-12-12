@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-22
 
-**Status**: accepted（架构约定；实现与验收进度以代码、测试和 openspec 变更记录为准）
+**Status**: accepted（架构约定；实现与验收进度以代码与测试为准）
 
 **Deciders**: 项目维护者
 
@@ -212,7 +212,7 @@ void __wxml_bind_<id>;
 - 无声明项目与 HostOnly：诊断集合与改动前一致；引擎不可用时不发布契约诊断。
 - 统一门禁：`cargo fmt`、`cargo clippy -D warnings`、`cargo test --workspace --all-features`、`cargo doc`、`cargo deny --offline check`；真实引擎矩阵按[原生合同](../reference/tsrs-native-contract.md)的 opt-in 门禁串行运行。
 
-任务拆分与规格增量见 [openspec 变更](../../openspec/changes/archive/2026-11-22-engine-checked-component-bindings/proposal.md)。
+任务拆分与规格增量原归档（2026-11-22-engine-checked-component-bindings）保留在只读历史 tag `pre-egm-docs-20261212` 中，当前实现以代码与测试为准。
 
 ## References
 
@@ -223,4 +223,3 @@ void __wxml_bind_<id>;
 - [模板类型诊断策略](../reference/type-diagnostics.md)
 - [原生类型后端合同](../reference/tsrs-native-contract.md)
 - [共享验收样本说明](../../tests/fixtures/README.md)
-- [openspec 变更：engine-checked-component-bindings](../../openspec/changes/archive/2026-11-22-engine-checked-component-bindings/proposal.md)

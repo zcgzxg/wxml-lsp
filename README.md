@@ -173,7 +173,7 @@ scripts/install-native.sh  # 组装 native 安装根
 tests/fixtures/            # AC-001..AC-013 验收样本
 docs/adr/                  # 架构决策记录
 docs/reference/            # 契约、诊断策略、功能基线
-openspec/                  # spec-driven 变更流程（changes/、archive/、specs/）
+docs/designs/              # EGM 设计索引（SITEMAP.md）与设计文档
 assets.lock.json           # typings 类型资产的固定输入
 ```
 
@@ -223,11 +223,31 @@ cargo test --workspace --all-features
 
 ## 文档
 
-- [文档索引](docs/README.md)
-- [ADR 索引](docs/adr/README.md)：0001 分层、0002 类型检查与源码映射、0003 文档同步、0004 Node 交付期历史（deprecated）、0005 文档自包含、0006 显式根、0007 本地安装与信任、0009 瘦身、0010 零配置惰性发现、0011 组件类型声明、0012 进程内类型会话、0013 组件属性与事件的引擎判定
-- [基础契约](docs/reference/contracts.md)、[模板类型诊断策略](docs/reference/type-diagnostics.md)
-- [原生类型后端合同](docs/reference/tsrs-native-contract.md)（tsrs 进程内会话口径）
-- 变更流程：[`openspec/`](openspec/)（活跃变更在 `changes/`，归档在 `changes/archive/`，已稳定的能力规格在 `specs/`）
+- [AGENTS 约定](AGENTS.md#read-first)：仓库开发约定、五级权威顺序与混合 README 保护边界
+- [设计索引](docs/designs/SITEMAP.md)：EGM 新特性设计与历史设计记录（工作区说明见 [docs/designs/README.md](docs/designs/README.md)）
+
+### 文档角色
+
+| 角色 | 主要位置 | 负责内容 | 不负责 |
+| --- | --- | --- | --- |
+| 需求与状态 | [项目 README](#能力摘要) | 项目目标、范围、构建、安装和当前能力 | 架构取舍的完整论证 |
+| 功能基线 | [WXML 语言功能基线](docs/reference/wxml-language-feature-baseline.md) | 通用 WXML 语言功能的默认行为、数据来源和验收要求 | 当前是否已实现 |
+| 基础契约 | [基础契约](docs/reference/contracts.md) | 坐标单位、文件与版本身份、能力状态、后端接口、mock 行为和共享样本 schema | 类型桥与协议的具体实现（C1 是历史概念） |
+| 原生合同 | [原生类型合同](docs/reference/tsrs-native-contract.md) | 进程内 type session 固定、FS/查询协议、AST 解码和降级边界 | 迁移期 oracle/ledger 过程 |
+| 诊断策略 | [模板类型诊断策略](docs/reference/type-diagnostics.md) | 严格空值、运行时转换、属性绑定、`any`/`unknown` 和未支持形式的降级规则 | 当前实现进度或测试证据 |
+| 查询基准 | [查询基准](docs/reference/benchmarks.md) | 查询路径的测量边界、运行方式、冷热语义和结果解读规则 | CI 耗时门禁或固定延迟预算 |
+| 验收样本 | [共享验收样本](tests/fixtures/README.md) | AC-001..AC-013 的正例、反例、runtime 场景和 schema v2 记录 | 类型分析实现 |
+| 架构决策 | [ADR 索引](docs/adr/README.md) | 模块边界、类型检查与映射、文档同步、瘦身、根发现、安装信任、进程内类型会话和组件绑定检查决策 | 日常进度；已废弃的交付流程 |
+
+### 阅读顺序
+
+首次进入项目：
+
+1. 阅读本 README 的[能力摘要](#能力摘要)与上表，了解目标、范围、构建安装方式及文档归属。
+2. 需要理解架构时，按主题阅读 [ADR 索引](docs/adr/README.md)：分层与类型边界先看 0001/0002/0012，根发现看 0006/0010，安装信任看 0007，组件声明与检查看 0011/0013。ADR-0004 只是 Node 交付期的历史存根，不用于推断当前实现。
+3. 实现或评审跨模块接口时，阅读[基础契约](docs/reference/contracts.md)与[模板类型诊断策略](docs/reference/type-diagnostics.md)。
+4. 修改 native 后端时，阅读[原生类型合同](docs/reference/tsrs-native-contract.md)。
+5. 需要实现通用 WXML 功能时，阅读[WXML 语言功能基线](docs/reference/wxml-language-feature-baseline.md)。
 
 ## Subdirectories & System Boundaries
 - `crates`: [./crates/README.md](./crates/README.md) - Workspace crates implementing the layered WXML language server (`wxml-text`, `wxml-syntax`, `wxml-types`, `wxml-project`, `wxml-backend-tsrs`, `wxml-lsp`).
