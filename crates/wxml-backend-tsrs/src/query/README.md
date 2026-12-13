@@ -1,7 +1,7 @@
 # wxml-backend-tsrs/src/query
 
 ## Overview
-Pure mapping and status-classification layer converting raw `tsrs` native query evidence into `wxml-types` / backend results (`CapabilityStatus`, diagnostics, hover, completion, definition, references, symbols, document symbols).
+纯映射与状态分类层，将原始 `tsrs` 原生查询证据转换为 `wxml-types` / 后端结果（`CapabilityStatus`、诊断、hover、补全、定义、引用、符号、文档符号）。
 
 ## Interface
 - `pub mod completion`, `definition`, `diagnostics`, `document_symbol`, `documentation`, `hover`, `references`, `symbol`, `type_info` [mod.rs:completion]
@@ -16,12 +16,12 @@ Pure mapping and status-classification layer converting raw `tsrs` native query 
 - `map_document_symbols`, `DocumentSymbolResult` (`to_backend_result`), `DocumentSymbol`, `DocumentSymbolKind` [document_symbol.rs:map_document_symbols]
 
 ## Invariants
-- Query modules never invoke native methods or publish LSP results directly; every result carries a `wxml_types::CapabilityStatus` [mod.rs:mod].
-- `map_completions_with` maps `None` to empty `Partial`, caps entries at `MAX_COMPLETION_ITEMS`, drops snippet `insertText` (empty or containing `'$'`), and marks non-empty lists `Partial` due to missing documentation/auto-import context [completion.rs:map_completions_with].
-- `map_diagnostics_for_file` caps diagnostics at `MAX_DIAGNOSTICS` (1,000), deduplicates by `(file_identity, code, start, end, message)`, excludes `FileOwner::Other` entries with a path-free reason, and drops diagnostics whose line/column vs UTF-16 offsets mismatch `text` [diagnostics.rs:map_diagnostics_impl, diagnostics.rs:map_diagnostics_for_file, diagnostics.rs:map_one].
-- `map_definition` requires non-empty path and valid UTF-16/UTF-8 spans; `map_references` caps handles at `MAX_REFERENCE_HANDLES` (1,000) and marks non-empty groups `Partial` [definition.rs:valid_target, references.rs:map_references].
-- `HoverEvidence::finalize_status` adds `HoverGap::Blocked` when `TypeQuality::Missing` has symbol/declaration evidence, never exposes external declaration paths in `HoverGap::reason`, and `compose_hover_markdown` renders `(ts fence, verbatim comment, @name tags)` [hover.rs:HoverEvidence::finalize_status, hover.rs:HoverGap::reason, hover.rs:compose_hover_markdown].
-- `map_document_symbols` and `to_backend_result` enforce `MAX_DOCUMENT_SYMBOL_DEPTH`, `MAX_DOCUMENT_SYMBOLS`, `MAX_DOCUMENT_SYMBOL_GAPS`, range containment, and exact UTF-16/UTF-8 round-trips, downgrading to `Partial` on any drop or gap [document_symbol.rs:MappingState::map_node, document_symbol.rs:verified_range].
+- 查询模块从不调用原生方法，也不直接发布 LSP 结果；每个结果都带有 `wxml_types::CapabilityStatus` [mod.rs:mod]。
+- `map_completions_with` 将 `None` 映射为空的 `Partial`，将条目数上限设为 `MAX_COMPLETION_ITEMS`，丢弃 snippet `insertText`（为空或含 `'$'`），并因缺少文档/自动导入上下文而将非空列表标记为 `Partial` [completion.rs:map_completions_with]。
+- `map_diagnostics_for_file` 将诊断数上限设为 `MAX_DIAGNOSTICS` (1,000)，按 `(file_identity, code, start, end, message)` 去重，以不含路径的原因排除 `FileOwner::Other` 条目，并丢弃行/列与 UTF-16 偏移同 `text` 不一致的诊断 [diagnostics.rs:map_diagnostics_impl, diagnostics.rs:map_diagnostics_for_file, diagnostics.rs:map_one]。
+- `map_definition` 要求路径非空且 UTF-16/UTF-8 范围有效；`map_references` 将句柄数上限设为 `MAX_REFERENCE_HANDLES` (1,000)，并将非空分组标记为 `Partial` [definition.rs:valid_target, references.rs:map_references]。
+- 当 `TypeQuality::Missing` 带有符号/声明证据时，`HoverEvidence::finalize_status` 添加 `HoverGap::Blocked`，从不在 `HoverGap::reason` 中暴露外部声明路径，且 `compose_hover_markdown` 渲染 `(ts fence, verbatim comment, @name tags)` [hover.rs:HoverEvidence::finalize_status, hover.rs:HoverGap::reason, hover.rs:compose_hover_markdown]。
+- `map_document_symbols` 与 `to_backend_result` 强制 `MAX_DOCUMENT_SYMBOL_DEPTH`、`MAX_DOCUMENT_SYMBOLS`、`MAX_DOCUMENT_SYMBOL_GAPS`、范围包含关系以及精确的 UTF-16/UTF-8 往返；出现任何丢弃或缺口时降级为 `Partial` [document_symbol.rs:MappingState::map_node, document_symbol.rs:verified_range]。
 
 ## Side Effects
 - None

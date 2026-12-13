@@ -23,7 +23,7 @@ wxml-lsp            传输、多项目宿主、请求路由、调度与降级
   └─ wxml-text           UTF-8 字节偏移 ↔ LSP UTF-16 位置、行索引
 ```
 
-依赖方向：`wxml-text` → `wxml-syntax` → `wxml-types` / `wxml-project` → `wxml-backend-tsrs` → `wxml-lsp`。禁止反向依赖，也不允许 `wxml-types → wxml-project`；边界见 [ADR-0001](docs/adr/0001-layered-language-service-architecture.md)。
+依赖方向：`wxml-syntax` 依赖 `wxml-text`，`wxml-types` 依赖 `wxml-syntax`，`wxml-project` 依赖 `wxml-text`，`wxml-backend-tsrs` 依赖 `wxml-types`，`wxml-lsp` 依赖以上全部。禁止反向依赖，也不允许 `wxml-types → wxml-project`；边界见 [ADR-0001](docs/adr/0001-layered-language-service-architecture.md)。
 
 类型路径：`wxml-lsp` 把 WXML、关联脚本与配置投影成内存快照交给 `wxml-backend-tsrs`，后者在进程内驱动类型会话完成类型查询，再把结果映射回模板的 UTF-16 范围。业务文件不写盘，也不需要修改 `Page({...})`/`Component({...})` 写法。
 
@@ -250,23 +250,31 @@ cargo test --workspace --all-features
 5. 需要实现通用 WXML 功能时，阅读[WXML 语言功能基线](docs/reference/wxml-language-feature-baseline.md)。
 
 ## Subdirectories & System Boundaries
-- `crates`: [./crates/README.md](./crates/README.md) - Workspace crates implementing the layered WXML language server (`wxml-text`, `wxml-syntax`, `wxml-types`, `wxml-project`, `wxml-backend-tsrs`, `wxml-lsp`).
-- `editors`: [./editors/README.md](./editors/README.md) - Editor integrations, containing the standalone `editors/zed` WASM extension workspace (`wxml-lsp`).
-- `scripts`: [./scripts/README.md](./scripts/README.md) - Native installation packaging script (`install-native.sh`) assembling `<root>/bin/wxml-lsp` and pinned `miniprogram-api-typings`.
+
+各目录的详细契约由 EGM 生成的目录级 README 维护，这里只做入口索引；整体分层与依赖方向见[架构与分层](#架构与分层)，目录总览见[仓库结构](#仓库结构)。
+
+- `crates`：[./crates/README.md](./crates/README.md) - 六个工作区 crate（`wxml-text`、`wxml-syntax`、`wxml-types`、`wxml-project`、`wxml-backend-tsrs`、`wxml-lsp`），按 ADR-0001 分层。
+- `editors`：[./editors/README.md](./editors/README.md) - 编辑器集成；目前只有独立工作区的 Zed 扩展 `editors/zed`（WASM）。
+- `scripts`：[./scripts/README.md](./scripts/README.md) - `install-native.sh`，组装 `<root>/bin/wxml-lsp` 与固定版本的 `miniprogram-api-typings`。
+- `tests/fixtures`：[./tests/fixtures/README.md](./tests/fixtures/README.md) - 各 crate 共用的 AC 验收样本。
 
 ## Global Invariants
-- **Crate Layering (ADR-0001)**: `wxml-text` <- `wxml-syntax` <- `wxml-types` / `wxml-project` <- `wxml-backend-tsrs` <- `wxml-lsp`; no reverse dependencies and no `wxml-types` -> `wxml-project` edge (`Cargo.toml`).
-- **Pinned In-Process Type Engine & Typings**: `tsrs_api`/`tsrs_core`/`tsrs_vfs` (`=7.1.0-beta.tsrs4`, compile-time `TSRS_TS_VERSION` unset, AST v9/64/28) and `miniprogram-api-typings@5.3.1` (`assets.lock.json`, 20 files / 2,522,752 bytes / SHA-256) are verified fail-closed before LSP handshake (`wxml-backend-tsrs`, `wxml-lsp`).
-- **Read-Only Workspace & Sandboxed I/O**: `ProjectPath`, `read_file`, and `VirtualFileSystem` reject symlink escapes outside root and never write to user workspace files; `rename` returns `documentChanges` without disk writes, and `Overlay` always takes priority over disk (`wxml-project`, `wxml-backend-tsrs`, `wxml-lsp`).
-- **UTF-8 / UTF-16 Coordinate Integrity**: Byte-to-LSP UTF-16 conversions (`LineIndex`) and `ShadowMap` projections fail closed rather than clamping across char boundaries or surrogate splits (`wxml-text`, `wxml-backend-tsrs`).
-- **Stdout Isolation & Request Fault Isolation**: LSP `stdout` carries JSON-RPC 2.0 frames only (logs go to `stderr`); `Scheduler` and `NativeSession` isolate panics via `catch_unwind` (with `panic = "unwind"` in `Cargo.toml`) and degrade dead/poisoned sessions to `Unavailable`/`SessionPoisoned` (`wxml-lsp`, `wxml-backend-tsrs`).
+
+- 依赖方向（ADR-0001，以根 `Cargo.toml` 和各 crate 的 `Cargo.toml` 为准）：`wxml-syntax` 依赖 `wxml-text`；`wxml-types` 依赖 `wxml-syntax` 和 `wxml-text`；`wxml-project` 依赖 `wxml-text`；`wxml-backend-tsrs` 依赖 `wxml-types`；`wxml-lsp` 依赖以上全部。禁止反向依赖，`wxml-types` 不得依赖 `wxml-project`。
+- 固定版本在 LSP 握手之前校验，不一致即 fail-closed：`tsrs_api`/`tsrs_core`/`tsrs_vfs` 精确固定为 `=7.1.0-beta.tsrs4`（编译期 `TSRS_TS_VERSION` 必须保持未设置，AST 协议 v9/header 64/stride 28）；`miniprogram-api-typings@5.3.1` 同时受 `assets.lock.json` 和运行时 pin 约束。`assets.lock.json` 登记上游包 26 个文件、安装 payload 23 个文件（2,548,075 字节）；运行时 `TypeAssets` pin 只校验其中 20 个 `.d.ts` 文件（2,522,752 字节）。
+- 只读与沙箱：宿主机文件系统上的 symlink 逃逸由 `wxml-project` 的 `ProjectPath`/`read_file` 和 `wxml-backend-tsrs` 的 `asset_loader` 拒绝；类型会话使用的 `VirtualFileSystem` 是纯内存只读文件系统，不访问宿主机文件系统。`rename` 只返回 `documentChanges`，不写盘；overlay 始终优先于磁盘内容。
+- 坐标完整性：UTF-8 字节偏移与 LSP UTF-16 位置转换统一走 `wxml-text` 的 `LineIndex`；`ShadowMap` 遇到跨越字符边界或代理对的范围时拒绝映射，不做截断。
+- stdout 与故障隔离：LSP 的 stdout 只输出 JSON-RPC 帧，日志走 stderr；`Scheduler` 与类型会话用 `catch_unwind` 隔离单个请求的 panic，会话死亡或中毒后类型能力降级为 `Unavailable`/`SessionPoisoned`，其余功能继续服务（`Cargo.toml` 保持 `panic = "unwind"`）。
 
 ## Global Side Effects
-- **LSP I/O & Worker Threads**: `wxml-lsp` spawns reader/worker OS threads, reads/writes JSON-RPC frames on stdio, and writes diagnostics/logs to `stderr` (`wxml-lsp`).
-- **Read-Only Host Discovery**: Scans `app.json`, `tsconfig.json`, `package.json#workspaces`/`pnpm-workspace.yaml`, `.d.ts` typings, and `.wxml-lsp/snippets.json` without reading `node_modules` (`wxml-project`, `wxml-lsp`).
-- **In-Process Type Sessions**: Starts synchronous `tsrs_api::Session` instances backed by in-memory `VirtualFileSystem` (`wxml-backend-tsrs`).
-- **Installation & Editor Host**: `scripts/install-native.sh` downloads tarballs over HTTPS via `curl` and writes `<root>/bin/wxml-lsp` and `<root>/typings/`; `editors/zed` queries `zed::current_platform()`, `worktree.shell_env()`, and `worktree.which()`.
+
+- `wxml-lsp` 会启动读取线程和工作线程，通过 stdio 收发 JSON-RPC 帧，诊断与日志写入 stderr。
+- 项目发现是只读的：读取 `app.json`、`tsconfig.json`、`package.json#workspaces`/`pnpm-workspace.yaml`、`.d.ts` typings 和 `.wxml-lsp/snippets.json`，不读取 `node_modules`。
+- 类型会话在进程内同步运行 `tsrs_api::Session`，文件内容来自内存中的 `VirtualFileSystem`。
+- `scripts/install-native.sh` 通过 `curl` 经 HTTPS 下载 typings tarball，并写入 `<root>/bin/wxml-lsp` 与 `<root>/typings/`；`editors/zed` 会查询 `zed::current_platform()`、`worktree.shell_env()` 和 `worktree.which()`，并在启动时向 stderr 输出一行服务器二进制名称。
 
 ## System Verification
+
 - Run: `cargo test --workspace --all-features`
 - Run (Zed extension): `cd editors/zed && cargo test --locked`
+- 完整检查命令见[检查与测试](#检查与测试)。默认测试不需要真实类型引擎；要验证 native 类型行为，必须同时设置 `TSRS_TYPINGS_ROOT` 与 `WXML_REQUIRE_REAL_ENGINE=1`，不能由默认测试通过来推断。

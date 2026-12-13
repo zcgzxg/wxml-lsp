@@ -1,7 +1,7 @@
 # wxml-lsp/benches
 
 ## Overview
-Benchmark harnesses for `wxml-lsp`.
+`wxml-lsp` 的基准测试工具集。
 
 ## Subdirectories & Boundaries
-- `queries`: [./queries/README.md](./queries/README.md) - Criterion warm/cold LSP query latency benchmarks
+- `queries`: [./queries/README.md](./queries/README.md) - Criterion 热/冷启动 LSP 查询延迟基准

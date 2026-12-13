@@ -1,48 +1,48 @@
 # scripts
 
 ## Overview
-Shell installation and packaging scripts for assembling a self-contained native `wxml-lsp` runtime layout outside the repository, pairing the compiled `wxml-lsp` binary with pinned TypeScript typings declared in `assets.lock.json`.
+用于在仓库之外组装自包含原生 `wxml-lsp` 运行时布局的 Shell 安装与打包脚本：把已编译的 `wxml-lsp` 二进制与 `assets.lock.json` 中声明的固定版本 TypeScript typings 配对。
 
 ## Interface
-- `[install-native.sh:--root]` CLI option `--root DIR` sets the install root (default: `${WXML_LSP_HOME:-$HOME/.local/share/wxml-lsp}`).
-- `[install-native.sh:--binary]` CLI option `--binary FILE` sets the release binary path (default: `<repo>/target/release/wxml-lsp`).
-- `[install-native.sh:--assets]` CLI option `--assets FILE` sets the asset lock path (default: `<repo>/assets.lock.json`).
-- `[install-native.sh:--help]` CLI option `-h` / `--help` invokes `usage` and exits `0`.
-- `[install-native.sh:WXML_LSP_HOME]` Environment variable used as default install root when `--root` is not supplied.
-- `[install-native.sh:HOME]` Environment variable used for default root (`$HOME/.local/share/wxml-lsp`) when `--root` and `WXML_LSP_HOME` are unset.
-- `[install-native.sh:usage]` Prints CLI usage and options to stdout.
-- `[install-native.sh:die]` Prints `error: <msg>` to stderr and exits `1`.
-- `[install-native.sh:cleanup]` `EXIT` trap handler that removes `$tmp` and preserves exit status.
-- `[install-native.sh:printf]` Prints install summary and `export WXML_LSP_BIN="<root>/bin/wxml-lsp"` to stdout on success.
+- `[install-native.sh:--root]` CLI 选项 `--root DIR` 设置安装根目录（默认：`${WXML_LSP_HOME:-$HOME/.local/share/wxml-lsp}`）。
+- `[install-native.sh:--binary]` CLI 选项 `--binary FILE` 设置 release 二进制路径（默认：`<repo>/target/release/wxml-lsp`）。
+- `[install-native.sh:--assets]` CLI 选项 `--assets FILE` 设置资产锁文件路径（默认：`<repo>/assets.lock.json`）。
+- `[install-native.sh:--help]` CLI 选项 `-h` / `--help` 调用 `usage` 并以 `0` 退出。
+- `[install-native.sh:WXML_LSP_HOME]` 未提供 `--root` 时，用作默认安装根目录的环境变量。
+- `[install-native.sh:HOME]` `--root` 与 `WXML_LSP_HOME` 都未设置时，用于默认根目录（`$HOME/.local/share/wxml-lsp`）的环境变量。
+- `[install-native.sh:usage]` 向 stdout 打印 CLI 用法与选项。
+- `[install-native.sh:die]` 向 stderr 打印 `error: <msg>` 并以 `1` 退出。
+- `[install-native.sh:cleanup]` `EXIT` trap 处理函数，删除 `$tmp` 并保留退出状态。
+- `[install-native.sh:printf]` 成功时向 stdout 打印安装摘要和 `export WXML_LSP_BIN="<root>/bin/wxml-lsp"`。
 
 ## Invariants
-- `[install-native.sh:set]` Runs with `set -euo pipefail` and `umask 022`.
-- `[install-native.sh:root]` Install root is canonicalized with `realpath -m`, must not be `/` or `$HOME`, must be outside `$repo_root/`, and must not contain control chars, `"`, `$`, `` ` ``, or `\`.
-- `[install-native.sh:tool]` Requires `python3`, `curl`, `tar`, `sha256sum`, `mktemp`, `install`, and `realpath` in `PATH`.
-- `[install-native.sh:assets]` Asset lock path `$assets` must exist as a regular file.
-- `[install-native.sh:binary]` Release binary `$binary` must exist as a regular executable file.
-- `[install-native.sh:schemaVersion]` `assets.lock.json` must be a JSON object with `schemaVersion == 1` and a non-empty `assets` list.
-- `[install-native.sh:NAME]` Asset `name` must match `^[A-Za-z0-9][A-Za-z0-9._+-]*$`.
-- `[install-native.sh:url]` `tarball.url` must start with `https://` and contain no whitespace.
-- `[install-native.sh:size]` `tarball.size` must be a positive integer (excluding bool).
-- `[install-native.sh:SHA]` `tarball.sha256` must match `^[0-9a-f]{64}$`.
-- `[install-native.sh:PKG]` `packageRoot` must match `^[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*$`, must not be `bin` or start with `bin/`, and must be unique across assets.
-- `[install-native.sh:STRIP]` `upstream.stripPrefix` must match `^[A-Za-z0-9._+-]+/$` (exactly one directory).
-- `[install-native.sh:manifest]` Parsed TSV manifest `$manifest` must be non-empty.
-- `[install-native.sh:actual_size]` Downloaded tarball byte count must match pinned `size` before extraction.
-- `[install-native.sh:actual_sha]` Downloaded tarball `sha256sum` must match pinned `sha256` before extraction.
-- `[install-native.sh:unpack]` Extracted tarball directory must be non-empty and at least one asset must be installed (`installed -gt 0`).
-- `[install-native.sh:typings]` `$root/typings/miniprogram-api-typings/index.d.ts` must exist after install.
-- `[install-native.sh:install]` `$root/bin/wxml-lsp` must be executable after installation.
+- `[install-native.sh:set]` 以 `set -euo pipefail` 和 `umask 022` 运行。
+- `[install-native.sh:root]` 安装根目录用 `realpath -m` 规范化；不得为 `/` 或 `$HOME`，必须位于 `$repo_root/` 之外，且不得包含控制字符、`"`、`$`、`` ` `` 或 `\`。
+- `[install-native.sh:tool]` 要求 `PATH` 中有 `python3`、`curl`、`tar`、`sha256sum`、`mktemp`、`install` 和 `realpath`。
+- `[install-native.sh:assets]` 资产锁路径 `$assets` 必须是已存在的常规文件。
+- `[install-native.sh:binary]` release 二进制 `$binary` 必须是已存在的可执行常规文件。
+- `[install-native.sh:schemaVersion]` `assets.lock.json` 必须是 JSON 对象，`schemaVersion == 1`，且 `assets` 列表非空。
+- `[install-native.sh:NAME]` 资产 `name` 必须匹配 `^[A-Za-z0-9][A-Za-z0-9._+-]*$`。
+- `[install-native.sh:url]` `tarball.url` 必须以 `https://` 开头且不含空白字符。
+- `[install-native.sh:size]` `tarball.size` 必须是正整数（不含 bool）。
+- `[install-native.sh:SHA]` `tarball.sha256` 必须匹配 `^[0-9a-f]{64}$`。
+- `[install-native.sh:PKG]` `packageRoot` 必须匹配 `^[A-Za-z0-9._+-]+(?:/[A-Za-z0-9._+-]+)*$`，不得为 `bin` 或以 `bin/` 开头，且在所有资产中唯一。
+- `[install-native.sh:STRIP]` `upstream.stripPrefix` 必须匹配 `^[A-Za-z0-9._+-]+/$`（恰好一层目录）。
+- `[install-native.sh:manifest]` 解析出的 TSV 清单 `$manifest` 必须非空。
+- `[install-native.sh:actual_size]` 解压前，下载的 tarball 字节数必须与固定的 `size` 一致。
+- `[install-native.sh:actual_sha]` 解压前，下载的 tarball 的 `sha256sum` 必须与固定的 `sha256` 一致。
+- `[install-native.sh:unpack]` 解压出的 tarball 目录必须非空，且至少安装了一个资产（`installed -gt 0`）。
+- `[install-native.sh:typings]` 安装后 `$root/typings/miniprogram-api-typings/index.d.ts` 必须存在。
+- `[install-native.sh:install]` 安装后 `$root/bin/wxml-lsp` 必须可执行。
 
 ## Side Effects
-- `[install-native.sh:mktemp]` Creates temporary directory `$tmp` via `mktemp -d` and deletes it on `EXIT` via `cleanup`.
-- `[install-native.sh:curl]` Performs HTTPS downloads via `curl -fL --retry 2 --retry-delay 2 --connect-timeout 20` into `$tmp/$name/$name.tgz`.
-- `[install-native.sh:tar]` Extracts each verified tarball into `$tmp/$name/unpack` with `--no-same-owner --strip-components=1`.
-- `[install-native.sh:mv]` Creates parent directories under `$root`, removes any existing `$root/$package_root` (`rm -rf`), and moves `$unpack` to `$root/$package_root`.
-- `[install-native.sh:install]` Creates `$root/bin` and installs `$binary` to `$root/bin/wxml-lsp` with mode `0755`.
-- `[install-native.sh:engine_removed]` Emits a note to stderr if legacy `$root/engine` exists.
-- `[install-native.sh:printf]` Writes download progress, install summary, and `export WXML_LSP_BIN=...` to stdout.
+- `[install-native.sh:mktemp]` 通过 `mktemp -d` 创建临时目录 `$tmp`，并在 `EXIT` 时通过 `cleanup` 删除。
+- `[install-native.sh:curl]` 通过 `curl -fL --retry 2 --retry-delay 2 --connect-timeout 20` 以 HTTPS 下载到 `$tmp/$name/$name.tgz`。
+- `[install-native.sh:tar]` 以 `--no-same-owner --strip-components=1` 把每个已校验的 tarball 解压到 `$tmp/$name/unpack`。
+- `[install-native.sh:mv]` 在 `$root` 下创建父目录，删除已有的 `$root/$package_root`（`rm -rf`），并把 `$unpack` 移动到 `$root/$package_root`。
+- `[install-native.sh:install]` 创建 `$root/bin`，并以 `0755` 权限把 `$binary` 安装到 `$root/bin/wxml-lsp`。
+- `[install-native.sh:engine_removed]` 若旧的 `$root/engine` 存在，向 stderr 输出提示。
+- `[install-native.sh:printf]` 向 stdout 写入下载进度、安装摘要和 `export WXML_LSP_BIN=...`。
 
 ## Verification
 - Run: `cargo test --workspace --all-features`
